@@ -1,4 +1,4 @@
-![Wazuh Windows Security Monitoring Lab banner](banner.gif)
+![Wazuh Windows Security Monitoring Lab banner](https://raw.githubusercontent.com/tk-alajmi/wazuh-windows-siem-lab/c4dc5ca/banner.gif)
 
 # Wazuh Windows Security Monitoring Lab
 ![Wazuh 5.0.0](https://img.shields.io/badge/Wazuh-5.0.0-2f81f7?style=flat-square) ![Windows 11](https://img.shields.io/badge/Windows-11-0078d4?style=flat-square) ![One endpoint](https://img.shields.io/badge/Scope-one%20endpoint-0f9d94?style=flat-square) ![Lab validation](https://img.shields.io/badge/Lab-4625%20%2B%20FIM-2da44e?style=flat-square)

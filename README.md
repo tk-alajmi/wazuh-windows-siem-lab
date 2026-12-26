@@ -5,7 +5,7 @@
 
 **Validated:** one controlled Windows 4625 event and a Wazuh finding, plus FIM create, modify and delete findings. **Not tested:** repeated failure correlation or outbound notifications.
 
-[Architecture](#architecture) · [Failed logon](#test-1-failed-logon-correlation) · [File integrity](#test-2-file-integrity-monitoring) · [Evidence](#evidence) · [Reproduce](#reproduce-and-extend) · [Investigation guide](#investigation-guide)
+[Architecture](#architecture) · [Failed logon](#test-1-failed-logon-correlation) · [File integrity](#test-2-file-integrity-monitoring) · [Evidence](#evidence) · [Reproduce](#reproduce-and-extend) · [Investigation guide](#investigation-guide) | [Walkthrough](#lab-walkthrough-from-deployment-to-evidence)
 
 A practical, single host defensive lab connecting a Windows endpoint to Wazuh 5.0.0. It demonstrates appliance deployment, agent enrollment, Windows Security event ingestion, and file integrity monitoring (FIM).
 
@@ -85,3 +85,40 @@ For a repeatable test, record the intended action, endpoint, local and UTC times
 The Windows 11 machine is both the VirtualBox host and the monitored endpoint. Its Wazuh agent collects configured Windows events and FIM data; the existing host only network connects it to the appliance. The appliance combines manager, indexer and dashboard roles: analysis produces findings, indexed records support search, and the dashboard presents them for review. This compact topology is useful for learning and correlation, but one endpoint and one appliance do not establish production scale, availability, retention, access controls or network hardening.
 ### Next experiments (planned)
 Future work: define a bounded repeated failure scenario with a benign single failure control; measure source to index delay across several trials; validate a notification end to end separately from the finding; and document retention, access and backup choices. Record expected versus observed results and sanitized evidence for each test. These are proposals, not claims about the current lab.
+
+
+## Lab walkthrough: from deployment to evidence
+
+The goal was to establish a small, observable path from a Windows endpoint to a Wazuh appliance and then follow two controlled activities through that path. The checkpoints below separate setup, collection and interpretation so that a reader can tell what each piece of evidence actually proves.
+
+### 1. Prepare the appliance and endpoint
+
+The Windows 11 machine was both the VirtualBox host and the monitored endpoint. The official Wazuh 5.0.0 OVA was checked against the vendor SHA-512 value before import. Before first boot, the appliance was configured with 4 vCPUs, 8 GiB RAM, VMSVGA, a UTC hardware clock and the existing host-only adapter. The dashboard was accessed locally; this is a lab, not a production network design.
+
+The signed Windows MSI was installed and a short-lived, single-use token enrolled the agent. Agent 002 appeared active in the dashboard. Active status is a connectivity checkpoint, not proof that every event or file change is collected. Credentials and private host identifiers are excluded from this repository.
+
+### 2. Trace a failed logon
+
+The controlled local failure used a fictitious account. Event Viewer recorded Security 4625 with interactive logon type 2 and an unknown-user substatus. Discover showed the corresponding event with authentication-failure context. Threat Hunting > Findings showed a low-level finding from the Windows integration with matching event fields and source time.
+
+For a repeatable comparison, record the endpoint, test account, local and UTC time, logon type, status and substatus before searching. Match those fields across the source event, Discover and the finding. A count alone is weaker evidence. If the source exists but the search is empty, check the time range, filters, agent health and collection before drawing a conclusion.
+
+### 3. Trace file integrity changes
+
+The watch directory was created first, then the existing agent configuration was backed up and extended inside its syscheck block. After an agent restart, the dashboard listed the directory. A benign file was created, edited and deleted; FIM Findings displayed those actions. The temporary filename rename produced additional create/delete records, and deletion appeared after a later refresh.
+
+When repeating the test, record the path and time of each separate action and compare them to the finding's path, action and timestamp. Refresh after allowing for indexing. A finding shows a change to a monitored object, not who made it or why; use endpoint context and an authorized change record before treating it as suspicious.
+
+### Example triage note
+
+**Observation:** One intentionally generated local failed logon produced a Windows 4625 record, an indexed Wazuh event and a low-level finding. **Assessment:** This is a controlled validation, not evidence of compromise or brute force. **Disposition:** Document the matched evidence as a successful single-event test; repeated-failure correlation and notification delivery remain untested.
+
+For an unexpected failure, the next investigation would compare account and source context, frequency, other failures and any subsequent successful 4624 events. Normalize timestamps and preserve original records. Escalation depends on the surrounding evidence and local procedures, not on this lab's single finding alone.
+
+### Troubleshooting by checkpoint
+
+If the source event is absent, check the intended endpoint, the Windows Security log and audit settings first. If it exists but Discover is empty, check agent service, enrollment, connectivity, collection, time range and filters; allow for indexing. If the event is indexed but no finding appears, inspect the integration and finding view separately. For missing FIM results, verify the watched path and syscheck entry, restart the agent after a configuration change, and refresh.
+
+  ### Reusable test record
+
+  For each new scenario, document the objective; endpoint and software versions; authorized action; path or account; local and UTC times; expected source, indexed event and finding; actual result; evidence link; and any mismatch. Mark each checkpoint as observed, not observed or not tested. This prevents a successful collection test from being confused with a successful alert-delivery test.

@@ -13,6 +13,8 @@ A practical, single host defensive lab connecting a Windows endpoint to Wazuh 5.
 
 Windows 11 host / endpoint → Wazuh Windows agent → VirtualBox host only network → Wazuh manager, indexer and dashboard in the appliance. The dashboard is accessed locally. This is a lab, not a production deployment.
 
+![Diagram of the lab collection path from the Windows host and agent to the appliance and dashboard](07-lab-collection-path.PNG)
+
 ## Build and verification
 
 The official Wazuh 5.0.0 OVA was compared with the vendor SHA 512 checksum before import. Before first boot, the VM was set to 4 vCPUs, 8 GiB RAM, VMSVGA, a UTC hardware clock and the existing host only adapter. The signed Windows MSI was installed and agent 002 appeared active.
@@ -20,6 +22,8 @@ The official Wazuh 5.0.0 OVA was compared with the vendor SHA 512 checksum befor
 ## Test 1: failed logon correlation
 
 One controlled Run as different user attempt used a fictitious local account. Event Viewer recorded Security 4625 at 09:14:06 local on 26 Dec 2026: logon type 2, status 0xC000006D, substatus 0xC0000064 (unknown user). Discover showed one event.code 4625 at 09:14:09.993 with authentication-failure and error.code 0xc0000064. Threat Hunting > Findings later showed a low level `Logon failed - SIEMLabInvalid` finding from the `windows` integration. Its  details linked to event.code 4625, authentication-failure, and the same source time. This validates a finding, not an outbound notification or repeated failure correlation.
+
+![Diagram of the controlled failed-logon evidence chain](08-failed-logon-evidence-chain.PNG)
 
 Triage: this isolated failure was generated intentionally; it is not evidence of a brute force attack. In a real investigation, compare the account, source, logon type, repeated failures and any subsequent successes before escalating.
 

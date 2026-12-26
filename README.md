@@ -18,7 +18,7 @@ Triage: this isolated failure was generated intentionally; it is not evidence of
 
 ## Test 2: file integrity monitoring
 
-Created C:\SIEM-Lab\watch, backed up the agent configuration, and added `<directories realtime="yes">C:\SIEM-Lab\watch</directories>` inside the existing syscheck block  of ossec.conf. After restarting the agent, the dashboard listed the directory. A controlled text file was created and edited; FIM Findings showed created and modified events for fim-test.txt.  The temporary filename's rename also generated created and deleted findings; deletion of fim-test.txt itself was not yet confirmed.
+Created C:\SIEM-Lab\watch, backed up the agent configuration, and added `<directories realtime="yes">C:\SIEM-Lab\watch</directories>` inside the existing syscheck block  of ossec.conf. After restarting the agent, the dashboard listed the directory. A controlled text file was created and edited; FIM Findings showed created, modified and deleted events for fim-test.txt.  The temporary filename's rename also generated created and deleted findings. The deletion appeared after a later refresh, illustrating indexing delay.
 
 ## Evidence
 
@@ -47,7 +47,7 @@ Follow the official VM and Windows agent guides, verify downloaded artifacts, is
 
 ## Limitations and next steps
 
-One endpoint and one appliance were tested. This is not a production SOC; the event was indexed but no separate alert rule was validated. Next: confirm deletion of the named test file, validate alerting, extend the test matrix and document retention and access controls.
+One endpoint and one appliance were tested. This is not a production SOC; the event was indexed but no separate alert rule was validated. Next: validate alerting, extend the test matrix and document retention and access controls.
 
 ## References
 

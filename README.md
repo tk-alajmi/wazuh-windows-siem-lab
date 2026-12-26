@@ -1,4 +1,11 @@
+![Wazuh Windows Security Monitoring Lab banner](banner.svg)
+
 # Wazuh Windows Security Monitoring Lab
+![Wazuh 5.0.0](https://img.shields.io/badge/Wazuh-5.0.0-2f81f7?style=flat-square) ![Windows 11](https://img.shields.io/badge/Windows-11-0078d4?style=flat-square) ![One endpoint](https://img.shields.io/badge/Scope-one%20endpoint-0f9d94?style=flat-square) ![Lab validation](https://img.shields.io/badge/Lab-4625%20%2B%20FIM-2da44e?style=flat-square)
+
+**Validated:** one controlled Windows 4625 event and a Wazuh finding, plus FIM create, modify and delete findings. **Not tested:** repeated-failure correlation or outbound notifications.
+
+[Architecture](#architecture) · [Failed logon](#test-1-failed-logon-correlation) · [File integrity](#test-2-file-integrity-monitoring) · [Evidence](#evidence) · [Reproduce](#reproduce-and-extend) · [Investigation guide](#investigation-guide)
 
 A hands-on, single-host defensive lab connecting a Windows endpoint to Wazuh 5.0.0. It demonstrates appliance deployment, agent enrollment, Windows Security event ingestion, and file integrity monitoring (FIM).
 
@@ -56,3 +63,25 @@ One endpoint and one appliance were tested. This is not a production SOC. A sing
 - [Wazuh virtual machine deployment](https://documentation.wazuh.com/current/deployment-options/virtual-machine/virtual-machine.html)
 - [Wazuh operating-system log collection](https://documentation.wazuh.com/current/user-manual/capabilities/log-data-collection/configuring-log-collection/configuration.html)
 - [Wazuh file integrity monitoring](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/index.html)
+
+## Investigation guide
+The validation chain has three distinct checkpoints: Windows Event Viewer establishes what the endpoint recorded; Discover shows that corresponding telemetry reached Wazuh; Threat Hunting > Findings shows the resulting low-level finding. Matching event code, account context and source time is stronger evidence than relying on a dashboard count alone. A finding is not proof that an outbound notification was delivered or that repeated failures were correlated.
+### Read a failed logon
+Event 4625 records a failed logon. In this test, logon type 2 denotes an interactive logon; status `0xC000006D` indicates a failed authentication and substatus `0xC0000064` identifies an unknown user. The fictitious account makes this a controlled validation, not evidence of an attack. For triage, compare account, source (when populated), logon type, status, frequency and any later successful 4624 events; normalize time zones before joining records. Preserve the original event and finding fields rather than inferring intent from one failure.
+### Interpret file integrity results
+The agent's existing `syscheck` block was extended with `<directories realtime="yes">C:\SIEM-Lab\watch</directories>` after the directory was created and the configuration backed up. After an agent restart, a benign file was created and edited; FIM Findings showed created, modified and deleted events. The temporary-file rename produced additional create/delete records, and deletion appeared after a later refresh. Check the path, action and time against the test record; a change finding alone does not establish who made it or why.
+### Practical verification and troubleshooting
+For a repeatable test, record the intended action, endpoint, local and UTC times, and expected result before making a benign change. If the agent is inactive, check its service, enrollment and connectivity to the appliance. If 4625 is missing, first confirm it exists in the Windows Security log, then check collection, agent status, time range and filters in Discover. If FIM results are missing, verify the exact watched path and `syscheck` entry, restart the agent after configuration changes, and allow for indexing and refresh. After testing, restore the backed-up configuration and remove only lab test files if the watch is no longer needed.
+### Validation matrix
+| Checkpoint | Observed result | Evidence |
+| --- | --- | --- |
+| Appliance | Vendor SHA-512 compared; 4 vCPUs, 8 GiB RAM and host-only adapter | [VM settings](01-vm-configuration.png) |
+| Agent | Windows agent 002 appeared active | [Agent summary](02-agent-active.png) |
+| Failed logon | One 4625 source event, indexed telemetry and a low-level finding | [Windows](03-windows-4625.png) · [Discover](04-wazuh-4625-event.png) · [Finding](06-wazuh-4625-finding.png) |
+| File integrity | Create, modify and delete findings; extra rename-related records and refresh delay | [FIM findings](05-fim-findings.png) |
+| Repeated failures and delivery | Not tested in this lab | Planned follow-up, not a validated outcome |
+
+### Architecture and boundaries
+The Windows 11 machine is both the VirtualBox host and the monitored endpoint. Its Wazuh agent collects configured Windows events and FIM data; the existing host-only network connects it to the appliance. The appliance combines manager, indexer and dashboard roles: analysis produces findings, indexed records support search, and the dashboard presents them for review. This compact topology is useful for learning and correlation, but one endpoint and one appliance do not establish production scale, availability, retention, access controls or network hardening.
+### Next experiments (planned)
+Future work: define a bounded repeated-failure scenario with a benign single-failure control; measure source-to-index delay across several trials; validate a notification end to end separately from the finding; and document retention, access and backup choices. Record expected versus observed results and sanitized evidence for each test. These are proposals, not claims about the current lab.

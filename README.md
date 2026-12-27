@@ -126,3 +126,32 @@ If the source event is absent, check the intended endpoint, the Windows Security
   ### Reusable test record
 
   For each new scenario, document the objective; endpoint and software versions; authorized action; path or account; local and UTC times; expected source, indexed event and finding; actual result; evidence link; and any mismatch. Mark each checkpoint as observed, not observed or not tested. This prevents a successful collection test from being confused with a successful alert-delivery test.
+## Investigation: controlled failed logon
+
+This case follows one low-level Windows integration finding back to its source. The lab deliberately attempted a local sign-in with the fictitious account `SIEMLabInvalid` on 26 December 2026. It is a validation case, not a production incident.
+
+### 1. Start with the finding
+
+In Threat Hunting > Findings, the Windows integration produced a low-level finding linked to the failed sign-in. Its linked fields included event code `4625` and action `authentication-failure` at the source time. The finding is evidence of detection of this event, not evidence that repeated failures were correlated or that a notification was delivered.
+
+![Wazuh failed-logon finding](06-wazuh-4625-finding.png)
+
+### 2. Check the indexed event
+
+In Discover, the `wazuh-events-v5*` data source showed the matching Security event with code `4625`, action `authentication-failure`, dataset `security`, and error code `0xc0000064`. Its displayed time was 26 December 2026 at 09:14:09.993 local. Matching the event fields and time ties the finding to the source more strongly than a count alone.
+
+![Indexed Windows event in Wazuh](04-wazuh-4625-event.png)
+
+### 3. Corroborate on the endpoint
+
+In Event Viewer, Windows Logs > Security was filtered for `4625`. The selected Audit Failure was logged at 09:14:06 local. It recorded interactive logon type `2`, status `0xC000006D` and substatus `0xC0000064` for the fictitious account. The source network address was `::1` with port `0`, and the authentication package was `Negotiate`. The loopback address supports a local origin; it is not a remote attacker address.
+
+![Windows Security 4625](03-windows-4625.png)
+
+![Source network and authentication context](09-4625-network.png)
+
+### 4. Final analysis
+
+The source record, indexed event and finding describe the controlled local failure. The unknown-user substatus is consistent with the fictitious test account, and the loopback source and interactive logon fit the test. This is expected lab activity, not proof of compromise or brute force. A single failure also cannot rule out other activity.
+
+For an unexpected finding, preserve the original record and compare the account, source, frequency, surrounding failures and subsequent successful `4624` events in a normalized time window. Escalation depends on that context and local procedures. Repeated-failure correlation and outbound notification delivery were not tested here.

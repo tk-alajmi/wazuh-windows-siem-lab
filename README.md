@@ -7,7 +7,7 @@
 
 [Architecture](#architecture) · [Failed logon](#test-1-failed-logon-correlation) · [File integrity](#test-2-file-integrity-monitoring) · [Evidence](#evidence) · [Reproduce](#reproduce-and-extend) · [Investigation guide](#investigation-guide) | [Walkthrough](#lab-walkthrough-from-deployment-to-evidence)
 
-A practical, single host defensive lab connecting a Windows endpoint to Wazuh 5.0.0. It demonstrates appliance deployment, agent enrollment, Windows Security event ingestion, and file integrity monitoring (FIM).
+I connected a Windows 11 endpoint to Wazuh 5.0.0 and tested failed-logon events and file integrity monitoring (FIM).
 
 ## Architecture
 
@@ -33,7 +33,7 @@ Created C:\SIEM-Lab\watch, backed up the agent configuration, and added `<direct
 
 ## Evidence
 
-These are genuine lab captures. Selected host and network identifiers were blanked in the event and agent images; cursors were removed from two captures; the FIM image is cropped to the finding fields.
+Host and network identifiers are blanked in the event and agent images. Pointers were removed from three screenshots, and the FIM image is cropped to the finding fields.
 
 **1. Appliance settings** ![VM settings](01-vm-configuration.png)
 
@@ -49,7 +49,7 @@ These are genuine lab captures. Selected host and network identifiers were blank
 
 ## Reproduce and extend
 
-Follow the official VM and Windows agent guides, verify downloaded artifacts, isolate the appliance on a host only adapter, and enroll a test endpoint. Create the watch directory before adding it to the agent's syscheck configuration at C:\Program Files (x86)\ossec-agent\ossec.conf; restart the agent. Generate only controlled test activity and compare source timestamps and fields with Discover and FIM Findings.
+Follow the linked VM and Windows agent guides to set up a host-only lab. The steps below cover the test endpoint, failed logon and FIM checks.
 
 ## Method and validation
 
@@ -69,7 +69,7 @@ One endpoint and one appliance were tested. This is not a production SOC. A sing
 - [Wazuh file integrity monitoring](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/index.html)
 
 ## Investigation guide
-The validation chain has three distinct checkpoints: Windows Event Viewer establishes what the endpoint recorded; Discover shows that corresponding telemetry reached Wazuh; Threat Hunting > Findings shows the resulting low level finding. Matching event code, account context and source time is stronger evidence than relying on a dashboard count alone. A finding is not proof that an outbound notification was delivered or that repeated failures were correlated.
+I checked the source event in Event Viewer, the indexed event in Discover, and the finding in Threat Hunting. Matching the event code, account and time links the records. The finding alone does not verify notification delivery or repeated-failure correlation.
 ### Read a failed logon
 Event 4625 records a failed logon. In this test, logon type 2 denotes an interactive logon; status `0xC000006D` indicates a failed authentication and substatus `0xC0000064` identifies an unknown user. The fictitious account makes this a controlled validation, not evidence of an attack. For triage, compare account, source (when populated), logon type, status, frequency and any later successful 4624 events; normalize time zones before joining records. Preserve the original event and finding fields rather than inferring intent from one failure.
 ### Interpret file integrity results
@@ -93,7 +93,7 @@ Future work: define a bounded repeated failure scenario with a benign single fai
 
 ## Lab walkthrough: from deployment to evidence
 
-The goal was to establish a small, observable path from a Windows endpoint to a Wazuh appliance and then follow two controlled activities through that path. The checkpoints below separate setup, collection and interpretation so that a reader can tell what each piece of evidence actually proves.
+This walkthrough covers the setup and traces the two tests from the endpoint to Wazuh.
 
 ### 1. Prepare the appliance and endpoint
 
@@ -115,7 +115,7 @@ When repeating the test, record the path and time of each separate action and co
 
 ### Example triage note
 
-**Observation:** One intentionally generated local failed logon produced a Windows 4625 record, an indexed Wazuh event and a low-level finding. **Assessment:** This is a controlled validation, not evidence of compromise or brute force. **Disposition:** Document the matched evidence as a successful single-event test; repeated-failure correlation and notification delivery remain untested.
+The test produced a Windows 4625 event, an indexed event and a low-level finding. It was a controlled test, not evidence of compromise or brute force. Repeated-failure correlation and notification delivery were not tested.
 
 For an unexpected failure, the next investigation would compare account and source context, frequency, other failures and any subsequent successful 4624 events. Normalize timestamps and preserve original records. Escalation depends on the surrounding evidence and local procedures, not on this lab's single finding alone.
 

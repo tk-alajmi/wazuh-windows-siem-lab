@@ -39,7 +39,7 @@ Host and network identifiers are blanked in the event and agent images. Pointers
 
 **2. Active agent** ![Agent summary](02-agent-active.png)
 
-**3. Windows source event** ![Security 4625](03-windows-4625.png)
+**3. Windows source event** ![Security 4625](https://raw.githubusercontent.com/tk-alajmi/wazuh-windows-siem-lab/fdbaab2/03-windows-4625.png)
 
 **4. Indexed Wazuh event** ![Discover 4625](https://raw.githubusercontent.com/tk-alajmi/wazuh-windows-siem-lab/f8dce78/04-wazuh-4625-event.png)
 

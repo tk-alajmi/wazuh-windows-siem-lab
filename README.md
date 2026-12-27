@@ -33,7 +33,7 @@ Created C:\SIEM-Lab\watch, backed up the agent configuration, and added `<direct
 
 ## Evidence
 
-These are genuine lab captures. Selected host and network identifiers were blanked in the event and agent images; the FIM image is cropped to the finding fields.
+These are genuine lab captures. Selected host and network identifiers were blanked in the event and agent images; cursors were removed from two captures; the FIM image is cropped to the finding fields.
 
 **1. Appliance settings** ![VM settings](01-vm-configuration.png)
 
@@ -41,11 +41,11 @@ These are genuine lab captures. Selected host and network identifiers were blank
 
 **3. Windows source event** ![Security 4625](03-windows-4625.png)
 
-**4. Indexed Wazuh event** ![Discover 4625](04-wazuh-4625-event.png)
+**4. Indexed Wazuh event** ![Discover 4625](https://raw.githubusercontent.com/tk-alajmi/wazuh-windows-siem-lab/f8dce78/04-wazuh-4625-event.png)
 
 **5. FIM findings** ![FIM change findings](05-fim-findings.png)
 
-**6. Failed logon finding** ![Wazuh finding](06-wazuh-4625-finding.png)
+**6. Failed logon finding** ![Wazuh finding](https://raw.githubusercontent.com/tk-alajmi/wazuh-windows-siem-lab/f8dce78/06-wazuh-4625-finding.png)
 
 ## Reproduce and extend
 

@@ -13,7 +13,7 @@ I connected a Windows 11 endpoint to Wazuh 5.0.0 and tested failed-logon events 
 
 Windows 11 host / endpoint → Wazuh Windows agent → VirtualBox host only network → Wazuh manager, indexer and dashboard in the appliance. The dashboard is accessed locally. This is a lab, not a production deployment.
 
-![Diagram of the lab collection path from the Windows host and agent to the appliance and dashboard](07-lab-collection-path.PNG)
+![Diagram of the lab collection path from the Windows host and agent to the appliance and dashboard](07-lab-collection-themed.gif)
 
 ## Build and verification
 
@@ -23,7 +23,7 @@ The official Wazuh 5.0.0 OVA was compared with the vendor SHA 512 checksum befor
 
 One controlled Run as different user attempt used a fictitious local account. Event Viewer recorded Security 4625 at 09:14:06 local on 26 Dec 2026: logon type 2, status 0xC000006D, substatus 0xC0000064 (unknown user). Discover showed one event.code 4625 at 09:14:09.993 with authentication-failure and error.code 0xc0000064. Threat Hunting > Findings later showed a low level `Logon failed - SIEMLabInvalid` finding from the `windows` integration. Its  details linked to event.code 4625, authentication-failure, and the same source time. This validates a finding, not an outbound notification or repeated failure correlation.
 
-![Diagram of the controlled failed-logon evidence chain](08-failed-logon-evidence-chain.PNG)
+![Diagram of the correlated failed logon evidence chain](08-failed-logon-themed.gif)
 
 Triage: this isolated failure was generated intentionally; it is not evidence of a brute force attack. In a real investigation, compare the account, source, logon type, repeated failures and any subsequent successes before escalating.
 
